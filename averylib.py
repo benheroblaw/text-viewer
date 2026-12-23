@@ -28,6 +28,9 @@ def PrintAnsiCode(code="", end=""):
   """
   print_ansi_code(code, end)
 
+def print_ansi_codes(msg="", end=""):
+  """Turns all ansi codes in a message """
+
 def print_bold(msg="", end="\n\r"):
   print(ansi_code("1") + msg + ansi_code("0"), end=end)
 

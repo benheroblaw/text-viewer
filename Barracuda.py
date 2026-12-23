@@ -2,13 +2,12 @@ import os, textwrap, fish, averylib, json, importlib
 importlib.reload(fish)
 
 # folder selector
-
 def Barracuda():
     """Folder display"""
     while True:
         # set the window title
         print('\33]0;benheroblaw\'s text viewer :3\a', end='', flush=True)
-        # folder =
+        # list every entry in ./content
         folders = []
         for entry in os.scandir('./content'):
             if entry.is_dir():
@@ -18,93 +17,89 @@ def Barracuda():
 
         folder_last = len(folders)
 
-        folders_pretty = list(folders)
-        for i, x in enumerate(folders_pretty):
-            output = x
-            if output.startswith("_"):
-                output = "." + output[1:]
-            output = output.replace("_", ' ')
-            output = output.replace('zzz-', '_')
-            folders_pretty[i] = output
-
         folders.sort()
+
+        # list and format the names of folders so they're "pretty"
+        # this should be done once we know that the user will use this
+        if averylib.readline("options.txt", 2) in ["1", "2", "3"]:
+            folders_pretty = list(folders)
+            for i, x in enumerate(folders_pretty):
+                output = x
+                if output.startswith("_"):
+                    output = "." + output[1:]
+                output = output.replace("_", ' ')
+                output = output.replace('zzz-', '_')
+                folders_pretty[i] = output
 
         averylib.clear()
         size = os.get_terminal_size()
 
-        # raw
-        if averylib.readline('options.txt', 2) == '1':
-            output = str(folders)
-            output = output.removeprefix('[')
-            output = output.removesuffix(']')
-            files_indent = '  '
-            print('Folders in ./content: ')
-            print(textwrap.fill(str(output), size.columns, break_on_hyphens=False, subsequent_indent=files_indent, initial_indent=' '))
-        # pretty
-        elif averylib.readline('options.txt', 2) == '0':
-            print('./content/...')
-        # use meta.json titles
-        elif averylib.readline('options.txt', 2) == '2':
-            output = str(folders)
-            output = output.removeprefix('[')
-            output = output.removesuffix(']')
-            files_indent = '  '
-            print('Folders in ./content: ')
-            print(textwrap.fill(str(output), size.columns, break_on_hyphens=False, subsequent_indent=files_indent, initial_indent=' '))
-        # use meta.json titles and folder names
-        elif averylib.readline('options.txt', 2) == '3':
-            output = str(folders)
-            output = output.removeprefix('[')
-            output = output.removesuffix(']')
-            files_indent = '  '
-            print('Folders in ./content: ')
-            print(textwrap.fill(str(output), size.columns, break_on_hyphens=False, subsequent_indent=files_indent, initial_indent=' '))
-        # neither
-        else:
-            averylib.writefile('options.txt', averylib.readline('options.txt', 1) + '\n1')
-            continue
-        print(averylib.AnsiCode("0;1") + "\n0. Options" + averylib.AnsiCode("0"))
+        # how to list the folders in ./content
+        match averylib.readline('options.txt', 2):
+            # pretty
+            case '0':
+                print('./content/...')
+
+            # raw
+            case '1':
+                output = str(folders)
+                output = output.removeprefix('[')
+                output = output.removesuffix(']')
+                files_indent = '  '
+                print('Folders in ./content: ')
+                print(textwrap.fill(str(output), size.columns, break_on_hyphens=False, subsequent_indent=files_indent, initial_indent=' '))
+
+            # use meta.json titles
+            case '2':
+                output = str(folders)
+                output = output.removeprefix('[')
+                output = output.removesuffix(']')
+                files_indent = '  '
+                print('Folders in ./content: ')
+                print(textwrap.fill(str(output), size.columns, break_on_hyphens=False, subsequent_indent=files_indent, initial_indent=' '))
+
+            # use meta.json titles and folder names
+            case '3':
+                output = str(folders)
+                output = output.removeprefix('[')
+                output = output.removesuffix(']')
+                files_indent = '  '
+                print('Folders in ./content: ')
+                print(textwrap.fill(str(output), size.columns, break_on_hyphens=False, subsequent_indent=files_indent, initial_indent=' '))
+
+            # neither
+            case _:
+                averylib.writefile('options.txt', averylib.readline('options.txt', 1) + '\n1')
+                continue
+        # start of ui
+        print(averylib.AnsiCode('0;1') + '\n0. Options' + averylib.AnsiCode('0'))
 
         # show tags
-        if averylib.readline('options.txt', 3) == '1':
-            # print(textwrap.fill('Folders in ./content: ' + str(folders), size.columns, break_on_hyphens=False) + '\n\n0. Options')
-            pass
-        # don't show tags
-        elif averylib.readline('options.txt', 3) == '0':
-            # print('./content/...\n\n0. Options')
-            pass
-        # neither
-        else:
-            averylib.writefile('options.txt', f'{averylib.readline('options.txt', 1)}\n{averylib.readline('options.txt', 2)}\n0')
-            continue
+        match averylib.readline('options.txt', 3):
+            case '1':
+                # print(textwrap.fill('Folders in ./content: ' + str(folders), size.columns, break_on_hyphens=False) + '\n\n0. Options')
+                pass
+            # don't show tags
+            case '0':
+                # print('./content/...\n\n0. Options')
+                pass
+            # neither
+            case _:
+                averylib.writefile('options.txt', f'{averylib.readline('options.txt', 1)}\n{averylib.readline('options.txt', 2)}\n0')
+                continue
 
-        # sort tags
-        if averylib.readline('options.txt', 4) == '1':
-            pass
-        # don't sort tags
-        elif averylib.readline('options.txt', 4) == '0':
-            pass
-        # neither
-        else:
-            averylib.writefile('options.txt', f'{averylib.readline('options.txt', 1)}\n{averylib.readline('options.txt', 2)}\n{averylib.readline('options.txt', 3)}\n0')
-            continue
-
-        if averylib.readline('options.txt', 4) == '1':
-            pass
-        elif averylib.readline('options.txt', 4) == '0':
-            pass
-        # neither
-        else:
-            averylib.writefile('options.txt', f'{averylib.readline('options.txt', 1)}\n{averylib.readline('options.txt', 2)}\n{averylib.readline('options.txt', 3)}\n0')
-            continue
-        if averylib.readline('options.txt', 4) == '1':
-            pass
-        elif averylib.readline('options.txt', 4) == '0':
-            pass
-        # neither
-        else:
-            averylib.writefile('options.txt', f'{averylib.readline('options.txt', 1)}\n{averylib.readline('options.txt', 2)}\n{averylib.readline('options.txt', 3)}\n0')
-            continue
+        # whether to sort tags
+        match averylib.readline('options.txt', 4):
+            # sort
+            case '1':
+                pass
+            # don't sort
+            case '0':
+                pass
+            # neither
+            case _:
+                averylib.writefile('options.txt', f'{averylib.readline('options.txt', 1)}\n{averylib.readline('options.txt', 2)}\n{averylib.readline('options.txt', 3)}\n0')
+                continue
 
         folder_display = averylib.readline('options.txt', 2)
         show_tags = averylib.readline('options.txt', 3)
@@ -158,7 +153,7 @@ def Barracuda():
         # raw
         else:
             for i, x in enumerate(folders):
-                print(averylib.AnsiCode("0;1") + str(i+1) + '.' + averylib.AnsiCode("0") + '.../' + folders[i] + averylib.AnsiCode("0"))
+                print(averylib.AnsiCode("0;1") + str(i+1) + '.' + averylib.AnsiCode("0") + ' .../' + folders[i] + averylib.AnsiCode("0"))
 
         try: selection = input('\n> ')
         except KeyboardInterrupt: break
