@@ -1,4 +1,4 @@
-from averylib import Error
+from logging import Error
 
 try:
     # main

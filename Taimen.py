@@ -1,4 +1,4 @@
-import text, averylib
+import text, averylib, logging
 
 def GetLineIndent(text_indent=0):
   """Finds and prints the indent"""
@@ -16,6 +16,8 @@ def GetLineIndent(text_indent=0):
 
 def Taimen(file='', path=""):
   """Text display"""
+
+  logging.log("starting taimen...")
 
   try:
     skipWhitespace = False
@@ -454,14 +456,16 @@ def Taimen(file='', path=""):
       # let the user know the script is done
       if nobr:
         print()
+      logging.log("ending script...")
       GetLineIndent(text_indent); endInput = input("End >")
       averylib.clear()
       if endInput == "replay":
-        try: Taimen(file, path)
-        except: averylib.Error()
+        try: logging.log("restarting story..."); Taimen(file, path)
+        except: logging.Error();
         return
+      logging.log("exiting taimen")
       return
 
-    except KeyboardInterrupt: pass
+    except DivideByZeroError: pass
 
-  except: averylib.Error()
+  except: logging.Error();

@@ -1,3 +1,11 @@
+v0.7 - better logging!
+    logging has been improved, listing much more information in the crash reports than just the exception!
+
+    there is also a data collection disclosure; i'm trying to obfuscate as much sensitive information as possible and leave only data that will be used for debugging.
+
+v0.6.2 - optimization!
+    changed a couple of things to make it run a little faster (it was never slow but yknow)
+
 v0.6.1 - error screen and bugfixes!
     when an error occurs, instead of crashing, the text viewer pulls up a little screen!
         (also writes the traceback to a file)

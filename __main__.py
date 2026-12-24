@@ -49,7 +49,7 @@ except FileExistsError: print('options.txt exists, continuing...')
 
 
 
-import fish, importlib, genCollections, traceback, datetime, sys
+import fish, importlib, genCollections, traceback, datetime, sys, logging
 
 
 
@@ -104,4 +104,4 @@ while __name__ == '__main__':
     print('reloaded!\n')
 
   # except KeyboardInterrupt: continue
-  except: averylib.Error()
+  except: logging.Error();

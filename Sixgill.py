@@ -1,4 +1,4 @@
-import os, averylib
+import os, averylib, logging
 
 # Options
 
@@ -28,6 +28,7 @@ def Sixgill():
 
       # cancel
       if opt_sel == 0:
+        logging.log("exiting Sixgill")
         break
 
       # update
@@ -35,7 +36,9 @@ def Sixgill():
         os.system("printf '%b' 'updating... '; git pull origin release")
         input("Restart to finish updating\n> ")
 
+      # creation tools
       elif opt_sel == 2:
+        logging.log("entering creation tools...")
         while True:
           averylib.clear()
           print("Options")
@@ -48,7 +51,7 @@ def Sixgill():
           print("3. New .scri")
 
           try: creation_sel = input("\n> ")
-          except KeyboardInterrupt: break
+          except KeyboardInterrupt: logging.log("exiting creation tools"); break
 
           try:
             creation_sel = int(creation_sel)
@@ -60,7 +63,7 @@ def Sixgill():
             continue
 
           if creation_sel == 0:
-            break
+            logging.log("exiting creation tools"); break
           if creation_sel == 1:
             averylib.clear()
 
@@ -337,7 +340,7 @@ def Sixgill():
 
       continue
 
-  except: averylib.Error()
+  except: logging.Error();
 
 def createMetaJson(
   meta_location="",

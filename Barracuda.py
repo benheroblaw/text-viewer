@@ -1,5 +1,6 @@
-import os, textwrap, fish, averylib, json, importlib
-importlib.reload(fish)
+import os, textwrap, averylib, json, importlib, logging
+from Candiru import Candiru
+from Sixgill import Sixgill
 
 # folder selector
 def Barracuda():
@@ -169,13 +170,13 @@ def Barracuda():
 
         # settings
         if selection == 0:
-            try: fish.Sixgill()
-            except: averylib.Error()
+            try: Sixgill()
+            except: logging.Error();
 
         # pass it to Candiru
         elif selection <= len(folders):
-            try: fish.Candiru(sel, folder_last, folders[sel], folders_pretty, folder_display, show_tags)
-            except: averylib.Error()
+            try: Candiru(sel, folder_last, folders[sel], folders_pretty, folder_display, show_tags)
+            except: logging.Error();
 
         else:
             input('wtf')
