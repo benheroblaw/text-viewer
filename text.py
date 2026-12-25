@@ -1,4 +1,4 @@
-import os, time, threading, textwrap, averylib
+import os, time, threading, textwrap, averylib, logging
 
 def clear():
     averylib.clear()
@@ -457,6 +457,7 @@ def display(msg="", msgSpeed=0, cont=False, clear='none', portrait='<\\none/>', 
             print(end="")
         else:
             print()
+        logging.log("next line...")
 
 
         # print()

@@ -5,6 +5,7 @@ from Sixgill import Sixgill
 # folder selector
 def Barracuda():
     """Folder display"""
+    logging.log("barracuda...")
     while True:
         # set the window title
         print('\33]0;benheroblaw\'s text viewer :3\a', end='', flush=True)
