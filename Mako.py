@@ -1,8 +1,10 @@
-import os, json, averylib, textwrap, time
+import os, json, averylib, textwrap, time, logging
 
 # meta handling
 def Mako(folder, sel, folders_pretty, folder_display, show_tags):
   """meta.json handler"""
+
+  logging.log("parsing meta...")
 
   try:
     output = folder
@@ -191,6 +193,7 @@ def Mako(folder, sel, folders_pretty, folder_display, show_tags):
         print('\033[0;38;5;196m' + f'Invalid JSON in ./content/{folder}/meta.json!\033[m')
 
     else: print(f"Folder: ./content/{candiru_folder}")
+    logging.log("successfully parsed meta!")
 
   # handle errors
-  except: averylib.Error()
+  except: logging.Error();

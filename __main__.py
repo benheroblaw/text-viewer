@@ -49,13 +49,13 @@ except FileExistsError: print('options.txt exists, continuing...')
 
 
 
-import fish, importlib, genCollections, traceback, datetime, sys
+import fish, importlib, genCollections, traceback, datetime, sys, logging
 
 
 
 while __name__ == '__main__':
   try:
-    averylib.clear()
+    # averylib.clear()
     # are we in debug mode?
     debug = False
     if 'debug' in averylib.readfile('options.txt'):
@@ -92,6 +92,8 @@ while __name__ == '__main__':
     # generate symlinks for collections
     genCollections.generate(debug, debug)
 
+    logging.log("loaded!")
+
     # pass to barracuda
     fish.Barracuda()
 
@@ -104,4 +106,4 @@ while __name__ == '__main__':
     print('reloaded!\n')
 
   # except KeyboardInterrupt: continue
-  except: averylib.Error()
+  except: logging.Error();

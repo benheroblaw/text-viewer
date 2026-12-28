@@ -1,4 +1,6 @@
-import os, averylib, fish, json
+import os, averylib, json, logging
+from Mako import Mako
+from Taimen import Taimen
 
 # chapter selector
 def Candiru(sel, folder_last, folder, folders_pretty, folder_display, show_tags):
@@ -13,8 +15,6 @@ def Candiru(sel, folder_last, folder, folders_pretty, folder_display, show_tags)
 			folders = list()
 
 			for name in chapters_list:
-				# if folder_display == '1':
-				#     pass
 
 				if folder_display == '2':
 					if os.path.isdir(f"./content/{folder}/{name}") and not name.startswith("."):
@@ -60,20 +60,15 @@ def Candiru(sel, folder_last, folder, folders_pretty, folder_display, show_tags)
 						folders.append(name)
 			chapter_raw_output += folders
 
-			# chapter_output = list(dict(chapter_output))
-			# chapter_raw_output = list(dict(chapter_raw_output))
-			# chapter_raw_output.sort()
 
-			# for i in chapter_output:
-			#     chapters.append(i)
+			# find chapters
 			chapters += chapter_output
 			for num, name in enumerate(chapter_raw_output):
 				chapter_list[chapters[num]] = name
 			chapters.sort()
-			# chapter_list.sort()
 			chapter_output = list()
-			# chapter_raw_output = list()
 
+			# find script files
 			script_files = list()
 			for i in chapters_list:
 				if i.endswith('.scri'):
@@ -86,8 +81,6 @@ def Candiru(sel, folder_last, folder, folders_pretty, folder_display, show_tags)
 			script_files.sort()
 			chapter_raw_output += script_files
 			chapters += script_files
-			# for i in chapter_output:
-			#     chapters.append(i)
 
 			chapters_pretty = list()
 			for num, name in enumerate(chapters):
@@ -103,7 +96,7 @@ def Candiru(sel, folder_last, folder, folders_pretty, folder_display, show_tags)
 			chapter_last = len(chapters)
 
 			# print all the meta stuff
-			fish.Mako(folder, sel, folders_pretty, folder_display, show_tags)
+			Mako(folder, sel, folders_pretty, folder_display, show_tags)
 
 			print(averylib.ansi_code("0;1") + '\n0. ' + 'Back' + averylib.ansi_code("0"))
 			for i, x in enumerate(chapters):
@@ -126,11 +119,11 @@ def Candiru(sel, folder_last, folder, folders_pretty, folder_display, show_tags)
 					)
 				if os.path.isdir( path ):
 					try: Candiru(sel, folder_last, os.path.join(folder, chapter_list[chapters[chap_sel]]), folders_pretty, folder_display, show_tags)
-					except: averylib.Error()
+					except: logging.Error();
 				# except: print(f"Could not find key...")
 				else:
 					if not chapters[chap_sel].endswith(".scri"):
 						chapters[chap_sel] += ".scri"
 					# chap_story = averylib.readfile().splitlines()
-					try: fish.Taimen(os.path.join('./content', folder, chapter_list[chapters[chap_sel]]), './content/' + folder)
-					except: averylib.Error()
+					try: Taimen(os.path.join('./content', folder, chapter_list[chapters[chap_sel]]), './content/' + folder)
+					except: logging.Error();
