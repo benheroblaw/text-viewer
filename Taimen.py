@@ -36,20 +36,22 @@ def Taimen(file='', path=""):
         for statement in modules:
           if statement != "":
             imported_raw = str()
-            # look for a .defs file
+            # look for a .defs file with
+            # specified name
             try:
               imported_raw = averylib.readfile(path + "/" + statement.strip() + ".defs")
               for i in imported_raw.splitlines():
                 imported.append(i)
-            # look for a .def file
+            # look for a .def file with
+            # specified name
             except FileNotFoundError:
               try:
                 imported_raw = averylib.readfile(path + "/" + statement.strip() + ".def")
                 for i in imported_raw.splitlines():
                   imported.append(i)
-              # well shit :P
+              # well shit, neither of them are there :P
               except FileNotFoundError:
-                print(averylib.AnsiCode("0;31") + f"Import \"{statement.strip()}\" not found!" + averylib.AnsiCode("0"))
+                print(averylib.AnsiCode("0;1;31") + f"Import \"{statement.strip()}\" not found!" + averylib.AnsiCode("0"))
                 print()
                 GetLineIndent(); input("Return > ")
                 return
@@ -58,41 +60,86 @@ def Taimen(file='', path=""):
     log("done with imports")
 
     try:
+      # list of aliases (shares position with formatDefs)
       formatNames = list()
+      # what to replace aliases with
       formatDefs = list()
+      # number of spaces to add before text
       text_indent = 0
 
+      # for CONFIG>keep_whitespace
+      # are we skipping whitespace?
       skipWhitespace = True
+      # when to start skipping whitespace
       after_first_line = False
+      # set the default nameplate start and nameplate end
+      nameplateStart, nameplateEnd = '(', '):'
 
-      # format everything
+      # parse and format everything
       log("parsing code...")
       for num, i in enumerate(file_contents):
+        # just skip comments
+        # full-line comment
         if 'CMT>' in i:
           comment = i[i.find('CMT>'):]
           i = i.replace(comment, "")
           i = i.removeprefix(' ')
           i = i.removesuffix(' ')
+        # specified commented area
         if 'CMT<' in i:
           comment = i[i.find('CMT<') : i.find('>')+1]
           i = i.replace(comment, "")
           i = i.removeprefix(' ')
 
         # set up some variables
+        # whether to add a line break after a line
         nobr = False
+        # if CONFIG>keep_whitespace
         if not skipWhitespace: nobr = True
+        # make text continue without user input
         continue_text = False
+        # 'none', 'before', 'after' or 'both'; clears never this line, before, after, or before and after
         clear = 'none'
+        # portrait and nameplate
         portrait, nameplate = '<\\none/>', '<\\none/>'
 
+        # set keep_whitespace
         if "CONFIG>keep_whitespace" in i.replace(" ", ""):
           log("keeping whitespace...")
           skipWhitespace = False
           continue
+        # set nameplate start
+        if "CONFIG>nameplate_start: " in i:
+          log("setting nameplate start...")
+          nameplateStart_temp = str()
+          nameplate_split = list()
+          if " " in i:
+            nameplate_split = i.split()
+            if len(nameplate_split) > 2:
+              print(averylib.ansi_code("0;1;33") + f"Warning on line {num+1}: Extra string in nameplate_start" + averylib.ansi_code("0"))
+            nameplateStart = nameplate_split[1]
+          else:
+            print(averylib.ansi_code("0;1;31") + f"Error on line {num+1}: Missing string for nameplate_start" + averylib.ansi_code("0"))
+          continue
+        # set nameplate end
+        if "CONFIG>nameplate_end: " in i:
+          log("setting nameplate end...")
+          nameplateEnd_temp = str()
+          nameplate_split = list()
+          if " " in i:
+            nameplate_split = i.split()
+            if len(nameplate_split) > 2:
+              print(averylib.ansi_code("0;1;33") + f"Warning on line {num+1}: Extra string in nameplate_end" + averylib.ansi_code("0"))
+            nameplateEnd = nameplate_split[1]
+          else:
+            print(averylib.ansi_code("0;1;31") + f"Error on line {num+1}: Missing string for nameplate_end" + averylib.ansi_code("0"))
+          continue
 
+        # if after the first line and
         if i != '' or i == "" and not skipWhitespace and after_first_line:
           textSpeed = float(averylib.readline("options.txt", 1).replace("text-speed = ", ""))
 
+          # skip formatting if the line is escaped
           if 'ESC>' not in i:
 
             # adding definitions for strings of format commands
@@ -162,18 +209,18 @@ def Taimen(file='', path=""):
                 params[0] += ":"
               else:
                 print(
-                  averylib.AnsiCode('0;31') + f"Error on line {num+1}: No second argument in \"{i}\"; did you miss a comma?" + averylib.ansi_code('0')
+                  averylib.AnsiCode('0;1;31') + f"Error on line {num+1}: No second argument in \"{i}\"; did you miss a comma?" + averylib.ansi_code('0')
                   )
                 log("prevented a malformed definition!")
               # make sure the thing has a definition
               if params[0] == "":
-                print(averylib.ansi_code("0;31") + f"Error on line {num+1}: Missing name for definition" + averylib.ansi_code("0"))
+                print(averylib.ansi_code("0;1;31") + f"Error on line {num+1}: Missing name for definition" + averylib.ansi_code("0"))
                 print()
                 log("prevented a malformed definition!")
                 break
               # no redefining builtins.
               if params[0].upper().removesuffix(">").removesuffix(":") in disallowed_names:
-                print(averylib.AnsiCode("0;31") + f"Error on line {num+1}: Cannot redefine built-in command \"{params[0].upper().removesuffix(">")}>\"" + averylib.AnsiCode("0"))
+                print(averylib.AnsiCode("0;1;33") + f"Warning on line {num+1}: Cannot redefine built-in command \"{params[0].upper().removesuffix(">")}>\"" + averylib.AnsiCode("0"))
                 print()
                 log("tried to redefine a builtin!")
                 break
@@ -186,7 +233,7 @@ def Taimen(file='', path=""):
                 try: formatDefs.insert(0, params[1].replace(" ", ""))
                 except IndexError:
                   print(
-                    averylib.AnsiCode('0;31') + f"Error on line {num+1}: No second argument in \"{params[0]}\"; did you miss a comma?" + averylib.ansi_code('0')
+                    averylib.AnsiCode('0;1;31') + f"Error on line {num+1}: No second argument in \"{params[0]}\"; did you miss a comma?" + averylib.ansi_code('0')
                   )
                   log("prevented a malformed definition! \
                       error message: \"" + f"Error on line {num+1}: No second argument in \"{params[0]}\"; did you miss a comma?\"")
@@ -195,7 +242,7 @@ def Taimen(file='', path=""):
               # remove every space from the defs
               try: formatDefs.insert(0, params[1].replace(" ", "")); log("removing spaces from definition...")
               except IndexError:
-                print(averylib.AnsiCode('0;31') + f"Error on line {num+1}: No second argument in \"{params[0]}\"; did you miss a comma?" + averylib.ansi_code('0'))
+                print(averylib.AnsiCode('0;1;31') + f"Error on line {num+1}: No second argument in \"{params[0]}\"; did you miss a comma?" + averylib.ansi_code('0'))
                 log("prevented a malformed definition! \
                     error message: \"" + f"Error on line {num+1}: No second argument in \"{params[0]}\"; did you miss a comma?\"")
               # usingDefs = True
@@ -210,6 +257,7 @@ def Taimen(file='', path=""):
                 if formatNames[num] in i:
                   i = i.replace(formatNames[num], formatDefs[num])
 
+            # parse the line
             log("applying builtin codes...")
             if "CONT>" in i:
               continue_text = True
@@ -246,47 +294,34 @@ def Taimen(file='', path=""):
             # background colors
             if "BGWHI>" in i:
               i = i.replace("BGWHI>", '\udb00')
-
             if "BGRED>" in i:
               i = i.replace("BGRED>", '\udb01')
-
             if 'BGBLU>' in i:
                 i = i.replace('BGBLU>', '\udb02')
-
             if 'BGGRN>' in i:
                 i = i.replace('BGGRN>', "\udb03")
-
             if 'BGYLW>' in i:
                 i=i.replace('BGYLW>', '\udb04')
-
             if 'BGPNK>' in i:
                 i = i.replace('BGPNK>', '\udb05')
-
             if 'BGCYN>' in i:
                 i = i.replace('BGCYN>', '\udb06')
-
             if 'BGPUR>' in i:
                 i = i.replace('BGPUR>', '\udb07')
-
             if 'BGLME>' in i:
                 i = i.replace('BGLME>', '\udb08')
-
             if 'BGGRY>' in i:
                 i = i.replace('BGGRY>', '\udb09')
-
             if "BGBLK>" in i:
               i = i.replace('BGBLK>', '\udb0a')
-
             if "BGORN>" in i:
               i = i.replace("BGORN>", "\udb0b")
 
             # light colors
             if 'LGRN>' in i:
                 i = i.replace('LGRN>', '\ud807')
-
             if 'LGRY>' in i:
                 i =i.replace('LGRY>', '\ud808')
-
             if 'LBLU>' in i:
                 i = i.replace('LBLU>', '\ud809')
 
@@ -297,44 +332,32 @@ def Taimen(file='', path=""):
             # colors
             if 'RED>' in i:
                 i = i.replace('RED>', '\ud7fd')
-
             if 'BLU>' in i:
                 i = i.replace('BLU>', '\ud7fe')
-
             if 'GRN>' in i:
                 i = i.replace('GRN>', "\ud7ff")
-
             if 'YLW>' in i:
                 i=i.replace('YLW>', '\ud800')
-
             if 'PNK>' in i:
                 i = i.replace('PNK>', '\ud801')
-
             if 'CYN>' in i:
                 i = i.replace('CYN>', '\ud802')
-
             if 'PUR>' in i:
                 i = i.replace('PUR>', '\ud803')
-
             if 'WHI>' in i:
                 i = i.replace('WHI>', '\ud804')
-
             if 'LME>' in i:
                 i = i.replace('LME>', '\ud805')
-
             if 'GRY>' in i:
                 i = i.replace('GRY>', '\ud806')
-
             if "BLK>" in i:
               i = i.replace('BLK>', '\ud80b')
-
             if "ORN>" in i:
               i = i.replace("ORN>", "\ud80c")
 
 
 
             # other text formatting
-
             # check for specified bold area
             if 'BLD(' in i:
               bold = i[i.find('BLD(') + 4 : i.find(')')]
@@ -375,7 +398,7 @@ def Taimen(file='', path=""):
               try:
                 textSpeed = float(i[i.find('SPD(') + 4 : i.find(')')])
               except ValueError:
-                print(averylib.AnsiCode("0;31") + f"error: Speed \"{i[i.find('SPD(') + 4 : i.find(')')]}\" is not a valid number!" + averylib.AnsiCode("0"));
+                print(averylib.AnsiCode("0;1;31") + f"error: Speed \"{i[i.find('SPD(') + 4 : i.find(')')]}\" is not a valid number!" + averylib.AnsiCode("0"));
                 log("invalid number in SPD()! \
                   error message: \"" + f"error: Speed \"{i[i.find('SPD(') + 4 : i.find(')')]}\" is not a valid number!\"")
                 continue
@@ -393,7 +416,7 @@ def Taimen(file='', path=""):
               try:
                 text_indent = int(i[i.find('INDNT(') + 6 : i.find(')')])
               except ValueError:
-                print(averylib.AnsiCode("0;31") + f"error: Indent \"{i[i.find('INDNT(') + 6 : i.find(')')]}\" is not a valid number!" + averylib.AnsiCode("0"));
+                print(averylib.AnsiCode("0;1;31") + f"error: Indent \"{i[i.find('INDNT(') + 6 : i.find(')')]}\" is not a valid number!" + averylib.AnsiCode("0"));
                 log("invalid number in INDNT()! \
                   error message: \"" + f"error: Indent \"{i[i.find('INDNT(') + 6 : i.find(')')]}\" is not a valid number!\"")
                 continue
@@ -404,7 +427,7 @@ def Taimen(file='', path=""):
               try:
                 textSpeed = float(i[i.find('SPD(') + 4 : i.find(')')])
               except ValueError:
-                print(averylib.AnsiCode("0;31") + f"error: Speed \"{i[i.find('SPD(') + 4 : i.find(')')]}\" is not a valid number!" + averylib.AnsiCode("0"));
+                print(averylib.AnsiCode("0;1;31") + f"error: Speed \"{i[i.find('SPD(') + 4 : i.find(')')]}\" is not a valid number!" + averylib.AnsiCode("0"));
                 log("invalid number in SPD()! \
                   error message: \"" + f"error: Speed \"{i[i.find('SPD(') + 4 : i.find(')')]}\" is not a valid number!\"")
                 continue
@@ -431,7 +454,7 @@ def Taimen(file='', path=""):
               try:
                 text_indent = int(i[i.find('INDNT(') + 6 : i.find(')')])
               except ValueError:
-                print(averylib.AnsiCode("0;31") + f"error: Indent \"{i[i.find('INDNT(') + 6 : i.find(')')]}\" is not a valid number!" + averylib.AnsiCode("0"));
+                print(averylib.AnsiCode("0;1;31") + f"error: Indent \"{i[i.find('INDNT(') + 6 : i.find(')')]}\" is not a valid number!" + averylib.AnsiCode("0"));
                 log("invalid number in INDNT()! \
                   error message: \"" + f"error: Indent \"{i[i.find('INDNT(') + 6 : i.find(')')]}\" is not a valid number!\"")
                 continue
@@ -477,7 +500,7 @@ def Taimen(file='', path=""):
             if i == "":
               print()
             else:
-              GetLineIndent(text_indent); text.display(i, textSpeed, continue_text, clear, portrait, nameplate, nobr, skipWhitespace, text_indent)
+              GetLineIndent(text_indent); text.display(i, textSpeed, continue_text, clear, portrait, nameplate, nameplateStart, nameplateEnd, nobr, skipWhitespace, text_indent)
 
             print(averylib.AnsiCode("0"), end='')
 
@@ -487,6 +510,7 @@ def Taimen(file='', path=""):
       logging.log("ending script...")
       GetLineIndent(text_indent); endInput = input("End >")
       averylib.clear()
+      # secret option to replay the story
       if endInput == "replay":
         try: logging.log("restarting story..."); Taimen(file, path)
         except: logging.Error();
@@ -494,6 +518,7 @@ def Taimen(file='', path=""):
       logging.log("exiting taimen!")
       return
 
+    # if the user ctrl+c's, don't crash
     except KeyboardInterrupt: pass
 
   except: logging.Error();

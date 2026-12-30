@@ -15,7 +15,7 @@ def Candiru(sel, folder_last, folder, folders_pretty, folder_display, show_tags)
 			folders = list()
 
 			for name in chapters_list:
-
+				# look for meta.json titles
 				if folder_display == '2':
 					if os.path.isdir(f"./content/{folder}/{name}") and not name.startswith("."):
 						if "meta.json" in os.listdir(f"./content/{folder}/{name}"):
@@ -35,6 +35,7 @@ def Candiru(sel, folder_last, folder, folders_pretty, folder_display, show_tags)
 							chapter_output.append(f"{name}/")
 							folders.append(name)
 
+				# look for meta.jsons to use in titles
 				elif folder_display == '3':
 					if os.path.isdir(f"./content/{folder}/{name}") and not name.startswith("."):
 						if "meta.json" in os.listdir(f"./content/{folder}/{name}"):

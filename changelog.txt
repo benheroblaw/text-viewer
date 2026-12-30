@@ -1,3 +1,7 @@
+v0.7.1 - more config!
+    added the ability to change what prints around nameplates!
+        CONFIG>nameplate_start and CONFIG>nameplate_end change these
+
 v0.7 - better logging!
     logging has been improved, listing much more information in the crash reports than just the exception!
 

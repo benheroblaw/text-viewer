@@ -102,7 +102,7 @@ special_chars = [
     "\udc02",
 ]
 
-def display(msg="", msgSpeed=0, cont=False, clear='none', portrait='<\\none/>', nameplate="<\\none/>", nobr=False, skipWhitespace=True, text_indent = 0):
+def display(msg="", msgSpeed=0, cont=False, clear='none', portrait='<\\none/>', nameplate="<\\none/>", nameplateStart="(", nameplateEnd="):", nobr=False, skipWhitespace=True, text_indent = 0):
     """All-purpose text thing."""
     size = os.get_terminal_size()
     msg = textwrap.fill(msg, size.columns, drop_whitespace=False)
@@ -126,7 +126,7 @@ def display(msg="", msgSpeed=0, cont=False, clear='none', portrait='<\\none/>', 
         if portrait != '<\\none/>':
             print(f'({portrait}) ', end='')
         elif nameplate != '<\\none/>':
-            print("(", end="")
+            print(nameplateStart, end="")
             list_nameplate = list(nameplate)
             ansi_storage = str()
             for numb, i in enumerate(list_nameplate):
@@ -279,7 +279,7 @@ def display(msg="", msgSpeed=0, cont=False, clear='none', portrait='<\\none/>', 
 
                 print(i, end="")
 
-            print(f'{ansi_code("0")}): ', end='')
+            print(f'{ansi_code("0")}{nameplateEnd} ', end='')
 
         ansi_storage = str()
         list_msg = list(msg)
